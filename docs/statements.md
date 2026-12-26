@@ -32,6 +32,7 @@ Theorem 11.2 combines [collocation defects](../FisherKPP/DirectDefect.lean), [Ch
 | Other generator perturbations | [GeneratorPerturbations](../FisherKPP/GeneratorPerturbations.lean) · `other_generator_perturbations` | Fixed-mesh operator error and conditional readout guarantees |
 | Proposition 12.2 | [LongTaylor](../FisherKPP/LongTaylor.lean) · `proposition12_2` | Powers and least sufficient Taylor degree for the common mesh |
 | Long-step consequences immediately following Proposition 12.2 | [LongStep](../FisherKPP/LongStep.lean) · `shift_power`, `histories`, `polynomial_link`, `common_mesh`, `readout`, `resource_orders` | Scaled stage and polynomial systems, mass of the marked subspace and cost transfer |
+| Accuracy at a fixed degree | [FixedDegree](../FisherKPP/FixedDegree.lean) · `fixed_degree`, `sufficient_degrees`, `rounding`, `integrated_integer`, `preconditioned_costs` | Common-mesh error coefficients, degree growth and integrated encoding without dyadic rounding |
 
 ### Reading the hypotheses
 
@@ -39,4 +40,6 @@ The matrix and propagation estimates are mathematical statements about the grid 
 
 In the long-step estimates, the polynomial uses the full step $X=\tau H$, with $\|X\|\le2$. The norm controlling its powers comes from $B=-X/2$. The implementation uses one generator branch for the scaled stages and $k$ controlled positions for a degree-$k$ polynomial link. The cost transfer uses the existing work and gate functions, with a larger absolute constant. These estimates do not order actual runtimes.
 
-Coverage ends before the fixed-degree accuracy comparison. Further manuscript sections have no claim of verification here.
+The fixed-degree result compares sufficient error bounds. It makes no claim about the ratio of measured errors. The integer Chebyshev degree and the least permitted dyadic degree can differ. For instance, `rounding_example` checks that at $\Lambda=3$ they are 5 and 8. The integrated encoding is proved at the least integer degree. The dyadic test remains available for the Fourier implementation.
+
+Coverage stops before the paragraph on interior values.

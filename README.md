@@ -4,7 +4,7 @@ Lean 4 formalisation of selected results from *Preconditioned quantum Taylor and
 
 [Statement index](docs/statements.md) · [Checking and extending the library](docs/verification.md) · [All imports](FisherKPP.lean)
 
-The proofs connect the finite Dirichlet grid and its classical solution to the Taylor and Chebyshev history systems. They cover stability, error bounds, shift perturbations and a resource comparison. The latest entry treats the longer Taylor step on the common mesh.
+The proofs connect the finite Dirichlet grid and its classical solution to the Taylor and Chebyshev history systems. They cover stability, error bounds, shift perturbations and a resource comparison. The common-mesh results compare certified errors at the same degree and quantify the effect of rounding the Chebyshev degree to a power of two.
 
 ## Start with a theorem
 
@@ -15,6 +15,7 @@ The proofs connect the finite Dirichlet grid and its classical solution to the T
 | Resource comparison | [Theorem 12.1](FisherKPP/Theorem12_1.lean) | `FisherKPP.Physical.theorem12_1` |
 | Stability for longer Taylor steps | [Proposition 12.2](FisherKPP/LongTaylor.lean) | `FisherKPP.LongTaylor.proposition12_2` |
 | Effect of the longer step on the two Taylor representations | [After Proposition 12.2](FisherKPP/LongStep.lean) | `FisherKPP.LongStep.common_mesh`, `histories`, `resource_orders` |
+| Accuracy at a fixed degree | [Fixed-degree comparison](FisherKPP/FixedDegree.lean) | `FisherKPP.FixedDegree.fixed_degree`, `sufficient_degrees`, `integrated_integer` |
 
 ## Check the proofs
 
