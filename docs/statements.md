@@ -1,0 +1,42 @@
+# Statement index
+
+Each row links a mathematical claim to its Lean file. Open the named declaration for the exact hypotheses. Numbers follow the revised manuscript. The headings also identify the results if numbering changes in a later version.
+
+## Local estimates and history systems
+
+| Paper result | Lean entry points | Scope |
+|---|---|---|
+| Lemma 11.1a | [TaylorEndpoint](../FisherKPP/TaylorEndpoint.lean) · `taylorEndpoint_coefficients`, [TaylorLocal](../FisherKPP/TaylorLocal.lean) · `endpoint_response`, `source_stack` | Convex coefficients, the exceptional zero, response and stack bounds |
+| Remark 11.1b | [FiniteProductDegree](../FisherKPP/FiniteProductDegree.lean) · `finiteProduct_degree`, `finiteProduct_convex` | Finite degree and convex expansion |
+| Lemma 11.1c | [TrialHistory](../FisherKPP/TrialHistory.lean) · `trial_identities`, [InverseLowerBounds](../FisherKPP/InverseLowerBounds.lean) · `trial_ratio`, `inverse_lower_bounds` | Trial vector, residuals and two lower bounds |
+| Theorem 11.2 | [Theorem11_2](../FisherKPP/Theorem11_2.lean) · `theorem11_2` | Both meshes, history inverses and one-query compression for the normalised generator |
+| Perturbed lower bound | [PerturbedLower](../FisherKPP/PerturbedLower.lean) · `perturbation_lower`, `lifted_lower` | Dependence on the perturbation in the stationary direction |
+
+Theorem 11.2 combines [collocation defects](../FisherKPP/DirectDefect.lean), [Chebyshev estimates](../FisherKPP/ChebyshevLocal.lean), [Poisson smoothing](../FisherKPP/PoissonFour.lean), [shifted powers](../FisherKPP/ShiftedPower.lean), the [grid spectrum](../FisherKPP/GridSpectrum.lean) and the [finite lift](../FisherKPP/LiftedGenerator.lean).
+
+## Physical trajectories and shifts
+
+| Paper result | Lean entry points | Scope |
+|---|---|---|
+| Grid solution used by Theorem 11.3 | [GlobalExistence](../FisherKPP/GlobalExistence.lean) · `global_exists`, [GlobalUniqueness](../FisherKPP/GlobalUniqueness.lean) · `global_exists_unique`, [GlobalNonvanishing](../FisherKPP/GlobalNonvanishing.lean) · `global_nonvanishing` | Global classical solution of the finite grid ODE, uniqueness and nonvanishing |
+| Theorem 11.3 | [Theorem11_3](../FisherKPP/Theorem11_3.lean) · `theorem11_3` | Error, probability and resource bounds under the stated shift tolerances |
+| Remark 11.4 | [Remark11_4](../FisherKPP/Remark11_4.lean) · `remark11_4` | Choice of shift tolerance |
+| Reusing a certified gap estimate | [CertifiedGap](../FisherKPP/CertifiedGap.lean) · `certified_gap` | Consequences of a valid certificate |
+
+## Costs and longer steps
+
+| Paper result | Lean entry points | Scope |
+|---|---|---|
+| Theorem 12.1 | [Theorem12_1](../FisherKPP/Theorem12_1.lean) · `theorem12_1` | Direct and preconditioned representations, readout and costs |
+| Constants in the query comparison | [QueryConstants](../FisherKPP/QueryConstants.lean) · `query_constants` | Comparison of sufficient upper estimates |
+| Other generator perturbations | [GeneratorPerturbations](../FisherKPP/GeneratorPerturbations.lean) · `other_generator_perturbations` | Fixed-mesh operator error and conditional readout guarantees |
+| Proposition 12.2 | [LongTaylor](../FisherKPP/LongTaylor.lean) · `proposition12_2` | Powers and least sufficient Taylor degree for the common mesh |
+| Long-step consequences immediately following Proposition 12.2 | [LongStep](../FisherKPP/LongStep.lean) · `shift_power`, `histories`, `polynomial_link`, `common_mesh`, `readout`, `resource_orders` | Scaled stage and polynomial systems, mass of the marked subspace and cost transfer |
+
+### Reading the hypotheses
+
+The matrix and propagation estimates are mathematical statements about the grid and finite history systems. A proof about an implementation quantifies over implementations satisfying the given solver, access, error and gate-cost contracts. For example, inspect `Implementation` and `Counts` in Theorem 12.1 alongside its final statement. The solver itself, elementary gate synthesis and input oracle construction are outside this library.
+
+In the long-step estimates, the polynomial uses the full step $X=\tau H$, with $\|X\|\le2$. The norm controlling its powers comes from $B=-X/2$. The implementation uses one generator branch for the scaled stages and $k$ controlled positions for a degree-$k$ polynomial link. The cost transfer uses the existing work and gate functions, with a larger absolute constant. These estimates do not order actual runtimes.
+
+Coverage ends before the fixed-degree accuracy comparison. Further manuscript sections have no claim of verification here.
