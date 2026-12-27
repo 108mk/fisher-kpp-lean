@@ -33,6 +33,7 @@ Theorem 11.2 combines [collocation defects](../FisherKPP/DirectDefect.lean), [Ch
 | Proposition 12.2 | [LongTaylor](../FisherKPP/LongTaylor.lean) · `proposition12_2` | Powers and least sufficient Taylor degree for the common mesh |
 | Long-step consequences immediately following Proposition 12.2 | [LongStep](../FisherKPP/LongStep.lean) · `shift_power`, `histories`, `polynomial_link`, `common_mesh`, `readout`, `resource_orders` | Scaled stage and polynomial systems, mass of the marked subspace and cost transfer |
 | Accuracy at a fixed degree | [FixedDegree](../FisherKPP/FixedDegree.lean) · `fixed_degree`, `sufficient_degrees`, `rounding`, `integrated_integer`, `preconditioned_costs` | Common-mesh error coefficients, degree growth and integrated encoding without dyadic rounding |
+| Interior values | [InteriorValues](../FisherKPP/InteriorValues.lean) · `chebRow_norm`, `cheb_stack_eval`, `cheb_error`, `taylorRow_norm`, `taylor_eval`, `taylor_error`, `short_mesh` | Anchored Chebyshev and scaled Taylor rows, with unweighted errors at every fractional step |
 
 ### Reading the hypotheses
 
@@ -42,4 +43,8 @@ In the long-step estimates, the polynomial uses the full step $X=\tau H$, with $
 
 The fixed-degree result compares sufficient error bounds. It makes no claim about the ratio of measured errors. The integer Chebyshev degree and the least permitted dyadic degree can differ. For instance, `rounding_example` checks that at $\Lambda=3$ they are 5 and 8. The integrated encoding is proved at the least integer degree. The dyadic test remains available for the Fourier implementation.
 
-Coverage stops before the paragraph on interior values.
+Both interior estimates apply to the unweighted full lift after any number $j\ge 0$ of completed intervals. The Chebyshev row has Euclidean norm at most $3$ including the start. At $x=1$ it returns the interval start (`cheb_start`), and at $x=-1$ it agrees with the history endpoint (`cheb_end`). As $x$ runs from $1$ to $-1$, it evaluates the anchored polynomial at time $(j+(1-x)/2)\tau$. For $r\ge4$, $B=-\tau H/2$, $\|B\|\le1$ and $\|(I-B)^a\|\le C$ for every natural $a$, the error is at most $24C\|y_0\|/(2^r r!)$ with $C\ge1$.
+
+The Taylor row evaluates $P_k(\theta X)$ on the interval start and has norm at most $\sqrt{2}$ for $0\le\theta\le1$. Its stage-zero coefficient is $1$ even at $\theta=0$. For $k\ge3$, $X=\tau H$, $\|X\|\le1$ and $\|(I+X)^a\|\le C$ for every natural $a$ with $C\ge1$, `fractional_contract` propagates the endpoint error in the same dagger norm. The coefficient $5$ in `endpoint_error` and the additional $1$ in `exact_sample_remainder` give $6C\|y_0\|/(k+1)!$ at time $(j+\theta)\tau$. On the short grid mesh $m=\lceil T\alpha_H\rceil$, `short_mesh` derives the operator bounds and the degree floor.
+
+These are evaluation and discretisation estimates. They give no quantum speedup or cost bound for selecting a time, preparing an observable or recovering classical values. Coverage stops before the following paragraph on resource comparison.
