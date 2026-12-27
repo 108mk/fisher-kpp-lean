@@ -34,6 +34,7 @@ Theorem 11.2 combines [collocation defects](../FisherKPP/DirectDefect.lean), [Ch
 | Long-step consequences immediately following Proposition 12.2 | [LongStep](../FisherKPP/LongStep.lean) · `shift_power`, `histories`, `polynomial_link`, `common_mesh`, `readout`, `resource_orders` | Scaled stage and polynomial systems, mass of the marked subspace and cost transfer |
 | Accuracy at a fixed degree | [FixedDegree](../FisherKPP/FixedDegree.lean) · `fixed_degree`, `sufficient_degrees`, `rounding`, `integrated_integer`, `preconditioned_costs` | Common-mesh error coefficients, degree growth and integrated encoding without dyadic rounding |
 | Interior values | [InteriorValues](../FisherKPP/InteriorValues.lean) · `chebRow_norm`, `cheb_stack_eval`, `cheb_error`, `taylorRow_norm`, `taylor_eval`, `taylor_error`, `short_mesh` | Anchored Chebyshev and scaled Taylor rows, with unweighted errors at every fractional step |
+| Resource comparison on the common mesh | [ResourceComparison](../FisherKPP/ResourceComparison.lean) · `CommonMeshResources.common_mesh`, `rows`, `of_implementation`, `multiplier` | Conditional propagation costs for scaled Taylor and integrated Chebyshev, with two-sided bounds on the shared multiplier |
 
 ### Reading the hypotheses
 
@@ -47,4 +48,27 @@ Both interior estimates apply to the unweighted full lift after any number $j\ge
 
 The Taylor row evaluates $P_k(\theta X)$ on the interval start and has norm at most $\sqrt{2}$ for $0\le\theta\le1$. Its stage-zero coefficient is $1$ even at $\theta=0$. For $k\ge3$, $X=\tau H$, $\|X\|\le1$ and $\|(I+X)^a\|\le C$ for every natural $a$ with $C\ge1$, `fractional_contract` propagates the endpoint error in the same dagger norm. The coefficient $5$ in `endpoint_error` and the additional $1$ in `exact_sample_remainder` give $6C\|y_0\|/(k+1)!$ at time $(j+\theta)\tau$. On the short grid mesh $m=\lceil T\alpha_H\rceil$, `short_mesh` derives the operator bounds and the degree floor.
 
-These are evaluation and discretisation estimates. They give no quantum speedup or cost bound for selecting a time, preparing an observable or recovering classical values. Coverage stops before the following paragraph on resource comparison.
+These are evaluation and discretisation estimates. They give no quantum speedup or cost bound for selecting a time, preparing an observable or recovering classical values.
+
+### Resource comparison on the common mesh
+
+For a nonzero nonnegative grid input $x$ with $n\ge1$, take $D,\beta,T,\delta>0$, $R=\beta\|x\|/\delta<1$, $0<\varepsilon\le1$ and a positive lower bound $\alpha_0$ on the first sine overlap of the normalized input. Both histories use $N=\lceil\log(8/\varepsilon)/\log(1/R)\rceil$, $C^2=\sum_{j=0}^{N-1}R^j$, $\alpha_H=N(4h-a+\sqrt R\,\delta)+\delta$ and $m=\lceil T\alpha_H/2\rceil$. With $\Lambda=C^2(1+R)/(\varepsilon\alpha_0)$, take the least $k\ge4$ with $(k+1)!\ge(14/5)2^{k+1}(1+8\Lambda)$ for the scaled full step and the least integer $r\ge4$ with $2^r r!\ge192\Lambda$ for the integrated rows. The latter needs no dyadic Fourier rounding.
+
+For $d=k$ or $r$, put $W=m(1+R)C^2\log(2C(1+R)/\varepsilon)$, $B=N\log(2nN)+\log^2(2+m+d)$ and $\ell=\lceil\log_2(2+WB/\varepsilon)\rceil$. Each encoding uses one generator call. For nonnegative primitive costs in the Clifford+$T$ model, `Bounds` gives
+
+$$
+Q_F\le K W,\qquad Q_x\le K N W,\qquad
+G_{\rm CT}\le K W(Ng_x+g_F+B\ell^4).
+$$
+
+`Row` assumes a fixed solver constant $A>0$, at most $A\kappa\log(2z/\varepsilon)$ steps per attempt and at most $128z$ uses including adjoints. Here $K=12288\,A f$ times `ShiftRobustness.overhead`. Scaled Taylor uses `longCondition` with $z=65536C(1+R)$ and $f=16384$. Integrated Chebyshev uses `conditionBudget` with $z=8192C(1+R)$ and $f=1$. Both select `direct = false`. The factors are absolute apart from fixed solver and access conventions. `of_implementation` uses the solver fields of `Physical.Implementation`. The estimates remain conditional on the oracle, compilation, per-operation precision and success contracts. They do not construct an implementation. For the explicit stencil and reaction, external matrix calls vanish and $g_F=0$, while the generator gates still count.
+
+For $U=\sqrt{1/(1-R)}$ and $L=(1+T\alpha_H)\log(2/\varepsilon)$, `multiplier` proves
+
+$$
+L/3\le W\le (1+R)U^2\left(1+\frac{\log(U(1+R))}{\log 2}\right)L.
+$$
+
+This holds even for $m=1$ and varying $N$. Only the upper constant depends on $R$. The scale $\alpha_H$ retains both $N$ and $h$. The lower estimate concerns $W$ alone. Condition-number lower bounds apply to the specified weighted history matrices on their stated meshes. Neither gives a lower bound on solver calls or gates, optimality, a runtime ordering or a quantum advantage.
+
+Propagation excludes classical circuit generation, constructing the input oracle from data, spatial discretisation and estimating observables. These bounds give no extra interior readout guarantee. Coverage ends with “Resource comparison” on the common mesh.
