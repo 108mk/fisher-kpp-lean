@@ -317,7 +317,8 @@ theorem sufficient_degrees :
 
 /-! ### Degree dependence of the preconditioned rows -/
 
-/-- In both preconditioned rows the degree affects the register term
+/-- Definitional identities in the two preconditioned cost models.
+The degree affects the register term
 and the precision computed from that term. It does not multiply work. -/
 theorem preconditioned_costs (s : Scheme) (n N m r : ℕ) (C R ε : ℝ) :
     let registers := N * log (2*(n:ℝ)*N) + log (2+(m:ℝ)+r)^2

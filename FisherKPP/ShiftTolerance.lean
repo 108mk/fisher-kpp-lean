@@ -13,11 +13,11 @@ set_option relaxedAutoImplicit false
 namespace FisherKPP
 public section
 
-/-- Taylor coefficient in Remark 11.4, line 277. -/
+/-- Taylor coefficient in Remark 11.4. -/
 @[expose] noncomputable def A_T (θ : ℝ) : ℝ :=
   (5 + 4 * θ) / (1 - θ)
 
-/-- Chebyshev coefficient in Remark 11.4, line 278. -/
+/-- Chebyshev coefficient in Remark 11.4. -/
 @[expose] noncomputable def A_C (θ : ℝ) : ℝ :=
   4 * ((14 : ℝ) / 5 + 2 * θ) / ((1 : ℝ) / 2 - θ)
 
@@ -54,19 +54,19 @@ theorem chebyshev_cleared {θ : ℝ} (hθ : θ < (1 : ℝ) / 2) :
       norm_num
     _ ↔ 179 * θ ≤ 23 := mul_le_mul_iff_right₀ h8
 
-/-- Remark 11.4, lines 287–288. Both directions of the Taylor threshold. -/
+/-- Remark 11.4. Both directions of the Taylor threshold. -/
 theorem taylor_threshold {θ : ℝ} (hθ : 0 ≤ θ ∧ θ < (1 : ℝ) / 2) :
     A_T θ ≤ (840 : ℝ) / 127 ↔ θ ≤ (205 : ℝ) / 1348 := by
   have h1348 : (0 : ℝ) < 1348 := by norm_num
   exact (taylor_cleared hθ.2).trans (le_div_iff₀' h1348).symm
 
-/-- Remark 11.4, lines 289–290. Both directions of the Chebyshev threshold. -/
+/-- Remark 11.4. Both directions of the Chebyshev threshold. -/
 theorem chebyshev_threshold {θ : ℝ} (hθ : 0 ≤ θ ∧ θ < (1 : ℝ) / 2) :
     A_C θ ≤ (1152 : ℝ) / 35 ↔ θ ≤ (23 : ℝ) / 179 := by
   have h179 : (0 : ℝ) < 179 := by norm_num
   exact (chebyshev_cleared hθ.2).trans (le_div_iff₀' h179).symm
 
-/-- Remark 11.4, lines 293–294. Sufficient scalar test for the inverse lower bound. -/
+/-- Remark 11.4. Sufficient scalar test for the inverse lower bound. -/
 theorem inverse_lower_test {Cω θ : ℝ} (hC : 0 ≤ Cω ∧ Cω ≤ (23 : ℝ) / 10)
     (hθ : 0 ≤ θ ∧ θ ≤ (5 : ℝ) / 23) : 2 * Cω * θ ≤ 1 := by
   have h2 : (0 : ℝ) ≤ 2 := by norm_num
@@ -101,7 +101,7 @@ theorem coefficient_bounds {θ : ℝ} (hθ : 0 ≤ θ ∧ θ ≤ (1 : ℝ) / 8) 
   exact ⟨⟨ht0, (taylor_threshold ⟨hθ.1, hhalf⟩).mpr hT⟩,
          ⟨hc0, (chebyshev_threshold ⟨hθ.1, hhalf⟩).mpr hC⟩⟩
 
-/-- Remark 11.4, lines 293–297. The whole interval [0, 1/8] passes all three tests. -/
+/-- Remark 11.4. The whole interval [0, 1/8] passes all three tests. -/
 theorem common_tests {Cω θ : ℝ} (hC : 0 ≤ Cω ∧ Cω ≤ (23 : ℝ) / 10)
     (hθ : 0 ≤ θ ∧ θ ≤ (1 : ℝ) / 8) :
     A_T θ ≤ (840 : ℝ) / 127 ∧ A_C θ ≤ (1152 : ℝ) / 35 ∧ 2 * Cω * θ ≤ 1 := by
@@ -119,7 +119,7 @@ theorem cap_mono {Fmin F K : ℝ} (hmin : 0 < Fmin) (hF : Fmin ≤ F) (hK : 0 < 
   exact mul_le_mul_of_nonneg_left
     (add_le_add le_rfl (mul_le_mul_of_nonneg_right hF hK.le)) hK.le
 
-/-- Remark 11.4, lines 282–284. Transfer the assumed defect bound to the
+/-- Remark 11.4. Transfer the assumed defect bound to the
 propagated error. First bound D by K/(F+K), then justify division by 1-D. -/
 theorem defect_transfer {Fmin F K D A : ℝ} (hmin : 0 < Fmin) (hF : Fmin ≤ F)
     (hK : 0 < K) (hD : 0 ≤ D ∧ D ≤ A / F)
@@ -139,15 +139,15 @@ theorem defect_transfer {Fmin F K D A : ℝ} (hmin : 0 < Fmin) (hF : Fmin ≤ F)
   rw [mul_sub, mul_one, le_sub_iff_add_le, mul_comm K D, ← mul_add]
   exact (le_div_iff₀ hsum).mp hbound
 
-/-- Taylor cap for (Fmin, K) = (120, 7), line 287. -/
+/-- Taylor cap for (Fmin, K) = (120, 7). -/
 theorem taylor_cap :
     (7 : ℝ) * 120 / (120 + 7) = (840 : ℝ) / 127 := by norm_num
 
-/-- Chebyshev cap for (Fmin, K) = (384, 36), line 289. -/
+/-- Chebyshev cap for (Fmin, K) = (384, 36). -/
 theorem chebyshev_cap :
     (36 : ℝ) * 384 / (384 + 36) = (1152 : ℝ) / 35 := by norm_num
 
-/-- The Taylor propagation step of Theorem 11.3 (lines 108–110), conditional
+/-- The Taylor propagation step of Theorem 11.3, conditional
 on the analytic defect estimate supplied in Remark 11.4. -/
 theorem taylor_transfer {θ F D : ℝ} (hθ : 0 ≤ θ ∧ θ ≤ (1 : ℝ) / 8)
     (hF : 120 ≤ F) (hD : 0 ≤ D ∧ D ≤ A_T θ / F) :
@@ -156,7 +156,7 @@ theorem taylor_transfer {θ F D : ℝ} (hθ : 0 ≤ θ ∧ θ ≤ (1 : ℝ) / 8)
   rw [taylor_cap]
   exact (coefficient_bounds hθ).1
 
-/-- The Chebyshev propagation step of Theorem 11.3 (lines 150–157), conditional
+/-- The Chebyshev propagation step of Theorem 11.3, conditional
 on the analytic defect estimate supplied in Remark 11.4. -/
 theorem chebyshev_transfer {θ F D : ℝ} (hθ : 0 ≤ θ ∧ θ ≤ (1 : ℝ) / 8)
     (hF : 384 ≤ F) (hD : 0 ≤ D ∧ D ≤ A_C θ / F) :

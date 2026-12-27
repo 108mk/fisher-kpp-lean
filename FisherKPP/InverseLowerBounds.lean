@@ -148,7 +148,7 @@ private theorem ratio_le_inverse {X Y N D : ℝ} (hx : 0 ≤ X) (h : X ≤ N * Y
 variable {s : Scheme} {ω : ℕ → ℝ} {τ T : ℝ} {H : E →ₗ[ℝ] E}
   {e : History E m d ≃L[ℝ] History E m d}
 
-/-- Lines 45–51. The exact normalized trial ratio lies between the endpoint
+/-- Lemma 11.1c. The exact normalized trial ratio lies between the endpoint
 minimum and the normalized squared operator norm of the inverse. -/
 theorem trial_ratio (hL : Represents s ω τ H e) (hT : T = (m : ℝ) * τ)
     (hm : 1 ≤ m) (hd : 1 ≤ d)
@@ -236,7 +236,7 @@ private theorem sum_squares (m : ℕ) :
     rw [sum_range_succ, ih, Nat.cast_succ]
     ring1
 
-/-- Lines 55–58. With v = u/√m, the input to the inverse has norm one
+/-- Lemma 11.1c. With v = u/√m, the input to the inverse has norm one
 and its image consists entirely of the m copies. -/
 theorem copy_identities (s : Scheme) (ω : ℕ → ℝ) (τ : ℝ) (H : E →ₗ[ℝ] E)
     (hm : 1 ≤ m) (d : ℕ) (u : E) (hu : ‖u‖ = 1) :

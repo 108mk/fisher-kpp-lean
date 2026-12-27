@@ -21,7 +21,7 @@ public section
 @[expose] noncomputable def taylorWeight (j q : ℕ) : ℝ :=
   (j.factorial : ℝ) / ((j + q).factorial : ℝ)
 
-/-- The coefficient of V^a in Q_j(V − 1), as in line 36.
+/-- The coefficient of V^a in Q_j(V − 1) in Lemma 11.1a.
 The half-open interval includes both q = a and q = k − j. -/
 @[expose] noncomputable def taylorCoeff (k j a : ℕ) : ℝ :=
   ∑ q ∈ Ico a (k - j + 1), (-1 : ℝ) ^ (q - a) *
@@ -36,7 +36,7 @@ private theorem magnitude_pos (j : ℕ) {a q : ℕ} (ha : a ≤ q) :
     (div_pos (Nat.cast_pos.mpr (Nat.factorial_pos j))
       (Nat.cast_pos.mpr (Nat.factorial_pos (j + q))))
 
-/-- The ratio from lines 38–40 in cross-multiplied form. -/
+/-- The ratio in Lemma 11.1a in cross-multiplied form. -/
 private theorem magnitude_step (j a q : ℕ) :
     magnitude j a (q + 1) * (↑((q + 1 - a) * (j + q + 1)) : ℝ) =
       magnitude j a q * (↑(q + 1) : ℝ) := by
@@ -113,7 +113,7 @@ private theorem tail_pos (j : ℕ) {a q b : ℕ} (ha : a < q) (hb : q < b) :
   rw [tail_step j a hb]
   exact sub_pos.mpr ((tail_bounds j (Nat.le_succ_of_le ha.le) hb).2.trans_lt hlt)
 
-/-- Lemma 11.1a, lines 38–41. Every coefficient in the indicated range is nonnegative. -/
+/-- Lemma 11.1a. Every coefficient in the indicated range is nonnegative. -/
 theorem taylorCoeff_nonneg {k j a : ℕ} (ha : j + a ≤ k) :
     0 ≤ taylorCoeff k j a :=
   (tail_bounds j (a := a) (q := a) (b := k - j + 1) le_rfl (by omega)).1
@@ -173,7 +173,7 @@ private theorem shifted_power (v : ℝ) (q : ℕ) :
       ← mul_sum, ← ih, first, pow_succ' (v - 1), sub_mul, one_mul,
       pow_succ (-1 : ℝ), mul_neg_one, ← sub_eq_add_neg, sub_sub, hrow]
 
-/-- Lines 8–11 and 33–36. These coefficients expand the scalar Q_j(V − 1).
+/-- Lemma 11.1a. These coefficients expand the scalar Q_j(V − 1).
 Interchange the finite sums over 0 ≤ a ≤ q ≤ k − j and use the binomial theorem. -/
 theorem taylorCoeff_expansion (k j : ℕ) (v : ℝ) :
     (∑ a ∈ range (k - j + 1), taylorCoeff k j a * v ^ a) =
@@ -190,7 +190,7 @@ theorem taylorCoeff_expansion (k j : ℕ) (v : ℝ) :
   intro a _
   rw [mul_comm _ (v ^ a), ← mul_assoc, ← mul_assoc]
 
-/-- Line 41. Evaluation at V = 1 leaves precisely the q = 0 Taylor term. -/
+/-- Lemma 11.1a. Evaluation at V = 1 leaves precisely the q = 0 Taylor term. -/
 theorem taylorCoeff_sum (k j : ℕ) :
     (∑ a ∈ range (k - j + 1), taylorCoeff k j a) = 1 := by
   have he := taylorCoeff_expansion k j 1

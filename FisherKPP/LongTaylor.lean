@@ -234,6 +234,22 @@ theorem accumulated_defect (hk : 4 ≤ k) (hC : 1 ≤ C)
   unfold defect
   ring1
 
+/-- The two pointwise dagger estimates in Proposition 12.2. They hold
+for every input, independently of conventions for real suprema. -/
+theorem long_pointwise (hk : 4 ≤ k) (hC : 1 ≤ C)
+    (hb : PowerBound (-(B τ H)) C) (hl : ∀ v, ‖B τ H v‖ ≤ ‖v‖) (j : ℕ) (v : E) :
+    let L := B τ H
+    let P := polynomial L k
+    let Y := exactStep L
+    dagger (-L) ((P^j) v) ≤ 1/(1-defect k) * dagger (-L) v ∧
+    dagger (-L) ((P^j) v - (Y^j) v) ≤ defect k/(1-defect k) * dagger (-L) v := by
+  intro L P Y
+  have hy (n : ℕ) (w : E) : orbitNorm hb ((Y^n) w) ≤ orbitNorm hb w := by
+    unfold Y
+    rw [exact_endpoint, transfer_power]
+    exact flow_contract (dagger_le hb) (orbit_shift hb) (by positivity) w
+  exact power_bounds (defect_lt_one hk) hy (accumulated_defect hk hC hb hl) j v
+
 theorem long_powers (hk : 4 ≤ k) (hC : 1 ≤ C)
     (hb : PowerBound (-(B τ H)) C) (hl : ∀ v, ‖B τ H v‖ ≤ ‖v‖) (j : ℕ) :
     let L := B τ H
@@ -243,11 +259,7 @@ theorem long_powers (hk : 4 ≤ k) (hC : 1 ≤ C)
     induced L (P^j-Y^j) ≤ defect k/(1-defect k) ∧
     ∀ v, ‖(P^j) v - (Y^j) v‖ ≤ defect k/(1-defect k) * (C * ‖v‖) := by
   intro L P Y
-  have hy (n : ℕ) (v : E) : orbitNorm hb ((Y^n) v) ≤ orbitNorm hb v := by
-    unfold Y
-    rw [exact_endpoint, transfer_power]
-    exact flow_contract (dagger_le hb) (orbit_shift hb) (by positivity) v
-  have h := power_bounds (defect_lt_one hk) hy (accumulated_defect hk hC hb hl) j
+  have h := long_pointwise hk hC hb hl j
   have h1 := sub_pos.mpr (defect_lt_one hk)
   have h2 := div_nonneg (defect_pos k).le h1.le
   refine ⟨induced_le hb (by positivity) (fun v => (h v).1),
@@ -297,9 +309,10 @@ theorem full_lift_budget {R ε α₀ c d : ℝ} (hR : 0 < R)
     _ ≤ _ := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hd (by positivity))
       (by positivity)
 
-/-- Proposition 12.2 (cmp:long). Both induced bounds hold at every degree
-k ≥ 4, for every natural power including zero. The final clause gives
-the least sufficient degree and its endpoint accuracy on the full lift. -/
+/-- Proposition 12.2 (cmp:long). The power bound controls the orbit supremum.
+The norm comparison and the two pointwise estimates precede the induced
+bounds, including at power zero. The last clause certifies endpoint accuracy
+at the least sufficient degree on the full lift. -/
 theorem proposition12_2 {n : ℕ} [NeZero n] {D a R T ε α₀ : ℝ}
     (hD : 0 < D) (hδ : 0 < gap n D a) (hR : 0 < R) (hr : R < 1)
     (hT : 0 < T) (he : 0 < ε) (he1 : ε ≤ 1) (hα : 0 < α₀) :
@@ -309,7 +322,12 @@ theorem proposition12_2 {n : ℕ} [NeZero n] {D a R T ε α₀ : ℝ}
     let m := ⌈T * normalization n N D a R / 2⌉₊
     let L := B (T / (m:ℝ)) (G n N hD a R)
     let Y := exactStep L
+    PowerBound (-L) C ∧
+    (∀ v, ‖v‖ ≤ dagger (-L) v ∧ dagger (-L) v ≤ C * ‖v‖) ∧
     (∀ k : ℕ, 4 ≤ k → defect k < 1 ∧ ∀ j : ℕ,
+      (∀ v, dagger (-L) ((polynomial L k ^ j) v) ≤ 1/(1-defect k) * dagger (-L) v ∧
+        dagger (-L) ((polynomial L k ^ j) v - (Y^j) v) ≤
+          defect k/(1-defect k) * dagger (-L) v) ∧
       induced L (polynomial L k ^ j) ≤ 1/(1-defect k) ∧
       induced L (polynomial L k ^ j - Y^j) ≤ defect k/(1-defect k)) ∧
     (let r := degree Λ
@@ -326,11 +344,11 @@ theorem proposition12_2 {n : ℕ} [NeZero n] {D a R T ε α₀ : ℝ}
     have := zero_lt_one.trans_le hC
     positivity
   obtain ⟨hb, hl⟩ := half_step (N := N) hD hδ hR.le hT
-  constructor
+  refine ⟨hb,fun v => ⟨norm_le_dagger hb v, dagger_le hb v⟩,?_,?_⟩
   · intro k hk
     refine ⟨defect_lt_one hk, fun j => ?_⟩
     have h := long_powers hk hC hb hl j
-    exact ⟨h.1, h.2.1⟩
+    exact ⟨long_pointwise hk hC hb hl j, h.1, h.2.1⟩
   · intro r
     obtain ⟨hk, hmin⟩ := degree_least Λ
     refine ⟨⟨hk, fun k h => hmin k h⟩, accuracy_ratio hΛ hk, ?_⟩
@@ -360,6 +378,7 @@ theorem proposition12_2 {n : ℕ} [NeZero n] {D a R T ε α₀ : ℝ}
 #print axioms induced
 #print axioms induced_le
 #print axioms accumulated_defect
+#print axioms long_pointwise
 #print axioms long_powers
 #print axioms half_step
 #print axioms full_lift_budget

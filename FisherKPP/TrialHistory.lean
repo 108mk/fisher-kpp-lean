@@ -140,7 +140,7 @@ The value of d is the number of auxiliary coordinates on each interval. -/
   aux i := auxRow s d τ H (x.start i) (x.aux i)
   copy l := x.copy l - if l = 1 then endpoint s d (x.start m) (x.aux m) else x.copy (l - 1)
 
-/-- The trial history in lines 26–31. All auxiliary coordinates are zero. -/
+/-- The trial history in Lemma 11.1c. All auxiliary coordinates are zero. -/
 @[expose] noncomputable def trial (ω : ℕ → ℝ) (m : ℕ) (u : E) : Rows E where
   start i := (ω i * W ω i) • u
   aux _ _ := 0
@@ -219,7 +219,7 @@ theorem later_aux_residual (hd : 1 ≤ d) (m i : ℕ) {j : ℕ} (hj : 2 ≤ j) :
 private theorem norm_smul_sq (c : ℝ) (v : E) : ‖c • v‖ ^ 2 = c ^ 2 * ‖v‖ ^ 2 := by
   rw [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
 
-/-- Line 41. The starts contribute A, the auxiliaries zero and the m copies m W_m². -/
+/-- Lemma 11.1c. The starts contribute A, the auxiliaries zero and the m copies m W_m². -/
 theorem trial_norm_sq (hu : ‖u‖ = 1) (m d : ℕ) :
     ‖(trial ω m u).pack m d‖ ^ 2 = A ω m + (m : ℝ) * W ω m ^ 2 := by
   rw [pack_norm_sq]
@@ -256,7 +256,7 @@ theorem aux_sum_sq (hd : 1 ≤ d) (m : ℕ) :
   rw [A, Finset.mul_sum]
   exact sum_congr rfl fun i _ => aux_interval_sq s ω τ H u hd m (i + 1)
 
-/-- Line 42. Residual norm for scaled Taylor or integrated Chebyshev rows. -/
+/-- Lemma 11.1c. Residual norm for scaled Taylor or integrated Chebyshev rows. -/
 theorem residual_norm_sq (hu : ‖u‖ = 1) (hω : ∀ i, 1 ≤ i → i ≤ m → 0 < ω i)
     (hEnd : ω m = 1) (hd : 1 ≤ d) :
     ‖(L s m d ω τ H (trial ω m u)).pack m d‖ ^ 2 =
@@ -265,7 +265,7 @@ theorem residual_norm_sq (hu : ‖u‖ = 1) (hω : ∀ i, 1 ≤ i → i ≤ m �
   simp only [copy_residual s ω τ H u hEnd d, norm_zero, zero_pow (by decide : 2 ≠ 0),
     sum_const_zero, add_zero]
 
-/-- Lemma 11.1c, lines 24–43. Both identities under the paper's weight assumptions.
+/-- Lemma 11.1c. Both identities under the paper's weight assumptions.
 Only positivity and the terminal weight are used from the weight conditions. -/
 theorem trial_identities (hm : 1 ≤ m) (hd : 1 ≤ d) (hu : ‖u‖ = 1)
     (hω : ∀ i, 1 ≤ i → i ≤ m → 0 < ω i ∧ ω i ≤ 1) (hEnd : ω m = 1) :

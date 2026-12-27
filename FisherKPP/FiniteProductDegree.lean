@@ -66,7 +66,7 @@ theorem taylorStage_natDegree {k j : ℕ} (hj : j ≤ k) :
   · rw [taylorStage_coeff, ite_eq_left le_rfl]
     exact ((taylorCoeff_pos_iff (show j + (k - j) ≤ k by omega)).mpr (by omega)).ne'
 
-/-- Remark 11.1b, line 112. The formal degree is exact because both factors
+/-- Remark 11.1b. The formal degree is exact because both factors
 are nonzero and the leading coefficients cannot cancel under multiplication. -/
 theorem taylorProduct_natDegree {k j : ℕ} (hj : j ≤ k) (h : ℕ) :
     (taylorProduct k j h).natDegree = (h + 1) * k - j := by
@@ -75,7 +75,7 @@ theorem taylorProduct_natDegree {k j : ℕ} (hj : j ≤ k) (h : ℕ) :
     taylorStage_natDegree hj, Nat.succ_mul]
   omega
 
-/-- Lines 107–112. A residual on interval p traverses at most m − p further steps. -/
+/-- Remark 11.1b. A residual on interval p traverses at most m − p further steps. -/
 theorem finiteProduct_degree {k j h m p : ℕ} (hj : j ≤ k) (hp : 1 ≤ p)
     (hpm : p ≤ m) (hh : h ≤ m - p) :
     (taylorProduct k j h).natDegree = (h + 1) * k - j ∧ (h + 1) * k - j ≤ m * k := by
@@ -124,7 +124,7 @@ theorem taylorProduct_coeff_nonneg {k j : ℕ} (hj : j ≤ k) (h : ℕ) :
     rw [pow_succ', mul_assoc]
     exact mul_coeff_nonneg (stage_coeff_nonneg (Nat.zero_le k)) ih
 
-/-- Lines 109–112. The coefficients on 0,…,mk are convex weights.
+/-- Remark 11.1b. The coefficients on 0,…,mk are convex weights.
 Evaluation at one multiplies the already verified unit sums. -/
 theorem finiteProduct_convex {k j h m p : ℕ} (hj : j ≤ k) (hp : 1 ≤ p)
     (hpm : p ≤ m) (hh : h ≤ m - p) :

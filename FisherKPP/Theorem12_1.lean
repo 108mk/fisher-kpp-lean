@@ -257,8 +257,10 @@ variable {direct : Bool}
     | .chebyshev => √(2*(d:ℝ))*((d:ℝ)^2 + 2 + base) + 2
   else scale s
 
-/-- A conservative absolute envelope also verified on the concrete
-direct operator, independent of how its encoding is implemented. -/
+/-- For a direct row this bounds the operator norm. Constructing a
+block encoding with this normalization and the prescribed gate cost
+remains an implementation assumption. For a preconditioned row,
+StageAccess proves the compression identity at scale s. -/
 @[expose] def scaleEnvelope (direct : Bool) (s : Scheme) (d : ℕ) : ℝ :=
   if direct then 180*extraWork direct s d else scale s
 
@@ -735,7 +737,9 @@ private theorem test_pack (s : Scheme) (m d : ℕ) (x : Rows E) :
 
 /-- Test every direct input. Taylor restores its unique homogeneous stages
 before dropping the zero auxiliary residuals. Chebyshev converts to anchored
-coordinates before evaluating the derivative residuals at all d nodes. -/
+coordinates before evaluating the derivative residuals at all d nodes.
+The identities ordinary_profile and derivative_equations justify the
+coordinate change and the collocation equations in the direct system. -/
 @[expose] def DirectRows (s : Scheme) (m d : ℕ) (τ : ℝ) (H : Module.End ℝ E)
     (f : History E m (width s d) ≃L[ℝ] History E m (width s d)) : Prop :=
   ∀ x : Rows E, f (x.pack m (width s d)) =
@@ -1291,9 +1295,15 @@ section Implementation
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   {w y : V}
 
-/-- The imported coherent solver and the circuit implementation supply
-these data. The hybrid sequence changes one elementary operation at a
-time. Its three counts are bounded per solver attempt, before amplification. -/
+/-- Assumptions on one coherent solver attempt in the access model of
+Theorem 12.1. The solver supplies the step bound with constant A, flag
+probability at least one half and projected error at most ε/(100z).
+The implementation supplies a contractive output, per-operation error
+bounds along a hybrid sequence and total charges for rotations, input
+calls and generator calls bounded by Q₀ times B, N and q respectively.
+Counts prices these operations in the two gate models. Construction of
+the solver, encodings at the charged cost and gate synthesis are external.
+Use CostContract in Theorem12_1Layers for one cap on A across instances. -/
 structure Implementation (w : V) (z ε κ q N W B : ℝ) where
   A : ℝ
   Apos : 0 < A
@@ -1391,7 +1401,11 @@ theorem joint_test {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
 /-- One history in the cost table. The width is tied to the actual domain
 of its inverse. Its inverse norm, copy projector, solver budget and
-implementation costs refer to this same choice of m, d and N. -/
+implementation costs refer to this same choice of m, d and N.
+For direct rows the forward estimate is a norm bound. Nonempty Attempt
+witnesses consistency via the ideal projected vector alone. Amplified
+uses the exact two-dimensional reflection model. Realized quantifies
+over implementations satisfying the solver, precision and cost contract. -/
 @[expose] def RowResult (direct : Bool) (s : Scheme) (m d N : ℕ) [NeZero N]
     (R ε : ℝ) (y : Lift ℂ n N) (target : Sites ℂ n) {l : ℕ}
     (e : History (Lift ℂ n N) m l ≃L[ℝ] History (Lift ℂ n N) m l) : Prop :=
@@ -1550,9 +1564,10 @@ private theorem use_robust {M : ℝ} (hD : 0 < D) (hδ : 0 < gap n D a)
   exact ⟨h1,h2,compare_mesh hD hδ hT hR hr he he1 ha hav hM hdef hv hv1 sol rfl
     (le_add_of_nonneg_right (by positivity : 0 ≤ 1/(8*T))) (robustUpper_le s hT hz hC) h3⟩
 
-/-- Theorem 12.1 from grid data. The history analysis and randomized
-amplification are mathematical conclusions. The realization of an Attempt
-and the cost per coherent solver step use the manuscript access model. -/
+/-- Combined Theorem 12.1 from grid data. The history estimates are
+unconditional under the grid hypotheses. Amplification uses an ideal
+two-dimensional iteration for admissible attempts. Implementation costs
+are conditional. Theorem12_1Layers exposes the three results separately. -/
 theorem theorem12_1 (x : Sites ℝ n) (hx : ∀ i, 0 ≤ x i) (hne : x ≠ 0)
     (hD : 0 < D) (hβ : 0 < β) (hδ : 0 < gap n D a)
     (hr : β*‖x‖ / gap n D a < 1) :
